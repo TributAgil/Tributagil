@@ -217,8 +217,8 @@ describe('api/gemini.js: 402 e cota do Gemini', () => {
   });
 });
 
-describe('api/gemini.js: RPCs de idempotência só com o segredo do servidor', () => {
-  it('manda SUPABASE_RPC_SEGREDO em todas as RPCs de idempotência (e só nelas)', async () => {
+describe('api/gemini.js: RPCs de idempotência e rate limit só com o segredo do servidor', () => {
+  it('manda SUPABASE_RPC_SEGREDO nas RPCs de idempotência e no rate limit (e só nelas; nunca em consumir_credito)', async () => {
     process.env.SUPABASE_RPC_SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres';
     const r = await chamar();
     expect(r.status).toBe(200);
@@ -227,14 +227,16 @@ describe('api/gemini.js: RPCs de idempotência só com o segredo do servidor', (
     const idem = corposRpc.filter((c) => c.nome.startsWith('idempotencia_'));
     expect(idem.map((c) => c.nome)).toEqual(['idempotencia_reclamar', 'idempotencia_marcar_debitado', 'idempotencia_confirmar_entrega']);
     expect(idem.every((c) => c.corpo.p_segredo === 'segredo-de-teste-com-mais-de-32-caracteres')).toBe(true);
-    expect(corposRpc.filter((c) => !c.nome.startsWith('idempotencia_')).some((c) => 'p_segredo' in c.corpo)).toBe(false);
+    const comSegredo = (c) => c.nome.startsWith('idempotencia_') || c.nome === 'rate_limit_checar';
+    expect(corposRpc.filter((c) => c.nome === 'rate_limit_checar').every((c) => c.corpo.p_segredo === 'segredo-de-teste-com-mais-de-32-caracteres')).toBe(true);
+    expect(corposRpc.filter((c) => !comSegredo(c)).some((c) => 'p_segredo' in c.corpo)).toBe(false);
   });
 
   it('sem a variável, não inventa segredo e avisa no log (a análise segue)', async () => {
     const r = await chamar();
     expect(r.status).toBe(200);
     await r.text();
-    expect(corposRpc.some((c) => 'p_segredo' in c.corpo)).toBe(false);
+    expect(corposRpc.some((c) => c.corpo.p_segredo)).toBe(false);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('SUPABASE_RPC_SEGREDO ausente'));
   });
 });

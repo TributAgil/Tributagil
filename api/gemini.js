@@ -43,6 +43,7 @@
 // Runtime: Node. `maxDuration` configurado em vercel.json (300s, dividido
 // entre as duas fases — ver TIMEOUT_EXTRACAO_MS / TIMEOUT_RACIOCINIO_MS).
 
+import { comBlindagem } from './_blindagem-ia.js';
 import { createHash } from 'node:crypto';
 import { MOTOR_TRIBUTAGIL } from './_motor-tributagil.js';
 import { rateLimit, ipDoRequest } from './_ratelimit.js';
@@ -365,7 +366,7 @@ async function processarAnalise(request, ctx) {
   let extracao;
   try {
     const corpoExtracao = JSON.stringify({
-      systemInstruction: { parts: [{ text: PROMPT_EXTRACAO }] },
+      systemInstruction: { parts: [{ text: comBlindagem(PROMPT_EXTRACAO) }] },
       contents: [{ role: 'user', parts: [{ text: 'Extraia todos os eventos datados dos documentos anexados abaixo.' }, ...docParts] }],
       generationConfig: {
         temperature: temperaturaFinal,
@@ -500,7 +501,7 @@ Metadados da requisição: ${JSON.stringify(metadata ?? {})}
 ${anexoMotorPrazos ? `\n${anexoMotorPrazos}\n` : ''}`;
 
   const corpoGemini = JSON.stringify({
-    systemInstruction: { parts: [{ text: MOTOR_TRIBUTAGIL }] },
+    systemInstruction: { parts: [{ text: comBlindagem(MOTOR_TRIBUTAGIL) }] },
     contents: [{
       role: 'user',
       parts: [

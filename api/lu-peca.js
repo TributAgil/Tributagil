@@ -31,6 +31,7 @@
 // Acesso: login do usuário (Bearer), análise lida sob RLS com o token dele, limite de pedidos por usuário, e o ponto
 // único api/_chatbot-acesso.js (uso 'peca'). Runtime: Node.
 
+import { comBlindagem } from './_blindagem-ia.js';
 import { rateLimit, ipDoRequest } from './_ratelimit.js';
 import { chatbotLiberadoParaPerfil } from './_chatbot-acesso.js';
 import { chamarGemini, ErroGemini } from './_gemini-resiliente.js';
@@ -673,7 +674,7 @@ async function processar(request, ctx) {
   ctx.fase = 'gemini';
   const modelo = process.env.GEMINI_MODEL_LU || MODELO_LU_PADRAO;
   const montarCorpo = (comDocumentos) => JSON.stringify({
-    systemInstruction: { parts: [{ text: conversar ? regrasDaConversa(conversa.onde) : REGRAS_COMUNS }] },
+    systemInstruction: { parts: [{ text: comBlindagem(conversar ? regrasDaConversa(conversa.onde) : REGRAS_COMUNS, 'conversa') }] },
     contents: [{
       role: 'user',
       parts: conversar
