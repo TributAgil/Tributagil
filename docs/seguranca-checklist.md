@@ -98,7 +98,7 @@ Não há pagamento ainda. As regras para quando for implementado estão em "Regr
 - O login tem hCaptcha e os limites de tentativas do próprio Supabase. A senha nova exige pelo menos 8 caracteres.
 - Todos os endpoints têm limite por endereço de acesso (rate limit compartilhado no banco).
 - 🔧 A função de rate limit podia ser chamada por qualquer um e "envenenar" o limite de outra pessoa. Agora exige o
-  segredo do servidor; a versão antiga é fechada na fase 3b, depois do deploy.
+  segredo do servidor; a versão antiga foi fechada na fase 3b.
 - ⚠️ No painel do Supabase:
   - Authentication → Attack Protection: ligue **Captcha** (hCaptcha, com a chave secreta), para o captcha valer
     também em chamadas diretas à API;
@@ -147,7 +147,7 @@ Não há pagamento ainda. As regras para quando for implementado estão em "Regr
   do Lu, idempotência, rate limit, versões das peças e trechos indexados. Também ninguém mais tem `TRUNCATE`,
   `TRIGGER` ou `REFERENCES`.
 - As funções que mexem em crédito e estorno exigem o segredo do servidor (fases 1 e 2, de 25 e 26/11/2026).
-- 🔧 Fase 3b, depois do deploy: fecha a função antiga de rate limit e as funções que ficaram sem uso.
+- 🔧 Fase 3b, aplicada depois do deploy: fecha a função antiga de rate limit e as funções que ficaram sem uso.
 
 ---
 
@@ -168,6 +168,6 @@ Para quando PIX ou cartão forem implementados:
 
 ## Arquivos desta revisão
 - `docs/sql/seguranca-fase3.sql`: aplicado em produção em 10/12/2026.
-- `docs/sql/seguranca-fase3b.sql`: rodar depois do deploy do código.
+- `docs/sql/seguranca-fase3b.sql`: aplicado em produção em 10/12/2026, depois do deploy do PR #6.
 - `api/_blindagem-ia.js`, `api/_ratelimit.js` (segredo) e remoção de `api/lu.js` e `api/indexar-caso.js`.
 - `tests/seguranca.test.js`: testes de regressão dos itens 1, 3, 10, 11, 12 e 13.

@@ -10,7 +10,7 @@
 --    análise versionada (o navegador grava direto, com a cobrança conferida pelo gatilho) e a de dados do advogado
 --    (substituída pelo cadastro do escritório).
 --
--- É idempotente.
+-- É idempotente. APLICADO em produção em 10/12/2026 (migration seguranca_fase3b), logo depois do deploy do PR #6.
 
 begin;
 

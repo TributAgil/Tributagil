@@ -27,7 +27,7 @@ yarn dev
 
 Revisão dos 14 ataques comuns, com o que está protegido, o que foi corrigido e o que depende do painel:
 [`docs/seguranca-checklist.md`](docs/seguranca-checklist.md). Banco: `docs/sql/seguranca-rpcs.sql` (fases 1 e 2),
-`docs/sql/seguranca-fase3.sql` (aplicado em 10/12/2026) e `docs/sql/seguranca-fase3b.sql` (depois do deploy).
+`docs/sql/seguranca-fase3.sql` (aplicado em 10/12/2026) e `docs/sql/seguranca-fase3b.sql` (aplicado em 10/12/2026, depois do deploy).
 
 ## Variáveis de ambiente
 
