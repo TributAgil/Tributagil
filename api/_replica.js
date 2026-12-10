@@ -14,6 +14,7 @@
 //
 // Arquivo com prefixo "_": a Vercel não o expõe como endpoint.
 
+import { comBlindagem } from './_blindagem-ia.js';
 import { chamarGemini } from './_gemini-resiliente.js';
 import { avaliarPeca } from './_motor-peca.js';
 import { calcularPrescricaoIntercorrente } from './_motor-prazos.js';
@@ -97,7 +98,7 @@ REGRAS:
 export async function lerManifestacao({ apiKey, partesManifestacao, ctx = {} }) {
   const modelo = process.env.GEMINI_MODEL || MODELO_PADRAO;
   const corpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: PROMPT_MANIFESTACAO }] },
+    systemInstruction: { parts: [{ text: comBlindagem(PROMPT_MANIFESTACAO) }] },
     contents: [{ role: 'user', parts: [{ text: 'Extraia os argumentos da manifestação da Fazenda anexada.' }, ...partesManifestacao] }],
     generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: ESQUEMA_MANIFESTACAO, thinkingConfig: { thinkingLevel: 'low' } },
   });

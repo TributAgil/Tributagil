@@ -6,6 +6,7 @@
 //
 // Arquivo com prefixo "_": a Vercel não o expõe como endpoint.
 
+import { comBlindagem } from './_blindagem-ia.js';
 import { ESQUEMA_DADOS_PECA, PROMPT_DADOS_PECA } from './_schema-dados-peca.js';
 import { chamarGemini } from './_gemini-resiliente.js';
 
@@ -25,7 +26,7 @@ export async function extrairDados({ apiKey, partes, ctx }) {
   const modelo = process.env.GEMINI_MODEL || MODELO_PADRAO;
   const thinking = configuracaoThinking();
   const corpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: PROMPT_DADOS_PECA }] },
+    systemInstruction: { parts: [{ text: comBlindagem(PROMPT_DADOS_PECA) }] },
     contents: [{ role: 'user', parts: [{ text: 'Extraia os dados dos documentos anexados abaixo.' }, ...partes] }],
     generationConfig: {
       temperature: 0, // fatos não podem variar entre execuções do mesmo processo

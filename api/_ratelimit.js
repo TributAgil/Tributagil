@@ -17,6 +17,12 @@
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
 
+// A RPC exige o segredo do servidor (docs/sql/seguranca-fase3.sql): sem ele, qualquer um com a chave anon chamava a
+// função direto e podia esgotar o limite de outra pessoa ("envenenar" a chave dela). O segredo é lido a cada chamada
+// (e não na importação) para os testes poderem trocá-lo.
+const segredoServidor = () => process.env.SUPABASE_RPC_SEGREDO || '';
+let avisouSemSegredo = false;
+
 /**
  * @param {string} chave  normalmente `<endpoint>:<ip>`
  * @param {number} limite  requisições permitidas na janela
@@ -38,11 +44,14 @@ export async function rateLimit(chave, limite, janelaMs) {
         'Content-Type': 'application/json',
         Prefer: 'return=representation',
       },
-      body: JSON.stringify({ p_chave: chave, p_limite: limite, p_janela_ms: janelaMs }),
+      body: JSON.stringify({ p_chave: chave, p_limite: limite, p_janela_ms: janelaMs, p_segredo: segredoServidor() }),
     });
 
     if (!resp.ok) {
-      if (resp.status !== 404) {
+      if (!segredoServidor() && !avisouSemSegredo) {
+        avisouSemSegredo = true;
+        console.error('[_ratelimit] SUPABASE_RPC_SEGREDO ausente: o rate limit compartilhado fica desligado.');
+      } else if (resp.status !== 404) {
         console.warn(`[_ratelimit] RPC rate_limit_checar falhou (HTTP ${resp.status}) — seguindo sem bloquear.`);
       }
       return { ok: true };

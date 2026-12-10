@@ -115,6 +115,13 @@ export async function salvarAnalise({ userId, payload, resultado, casoId }) {
 
       if (!error) return normalizarRegistro(data);
 
+      // O banco só aceita a análise com um crédito cobrado pelo servidor (docs/sql/seguranca-fase3.sql). Sem
+      // cobrança não adianta repetir.
+      if (/ANALISE_SEM_CREDITO/.test(error.message || '')) {
+        console.warn('[analises] Análise recusada pelo banco: nenhum crédito cobrado para ela.');
+        return null;
+      }
+
       // Colunas de versionamento ainda não existem (migração pendente) — salva
       // sem elas para não perder o parecer do usuário.
       if (/column .*(caso_id|versao)/i.test(error.message || '')) {

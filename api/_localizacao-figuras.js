@@ -11,6 +11,7 @@
 //
 // Arquivo com prefixo "_": a Vercel não o expõe como endpoint.
 
+import { comBlindagem } from './_blindagem-ia.js';
 import { chamarGemini } from './_gemini-resiliente.js';
 
 const GEMINI = 'https://generativelanguage.googleapis.com';
@@ -147,7 +148,7 @@ async function perguntarAoDocumento({ apiKey, doc, figuras, ctx }) {
   const nivel = (process.env.GEMINI_THINKING_LEVEL || 'high').toLowerCase();
   const thinking = ['off', 'none', 'disabled', 'false'].includes(nivel) ? undefined : { thinkingLevel: nivel };
   const corpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: PROMPT_LOCALIZACAO }] },
+    systemInstruction: { parts: [{ text: comBlindagem(PROMPT_LOCALIZACAO) }] },
     contents: [{
       role: 'user',
       parts: [

@@ -23,6 +23,12 @@ yarn dev
 > As rotas `/api/*` só funcionam com `vercel dev` (não com `yarn dev`). Para testar
 > a IA e o formulário de suporte localmente: `npm i -g vercel && vercel dev`.
 
+## Segurança
+
+Revisão dos 14 ataques comuns, com o que está protegido, o que foi corrigido e o que depende do painel:
+[`docs/seguranca-checklist.md`](docs/seguranca-checklist.md). Banco: `docs/sql/seguranca-rpcs.sql` (fases 1 e 2),
+`docs/sql/seguranca-fase3.sql` (aplicado em 10/12/2026) e `docs/sql/seguranca-fase3b.sql` (depois do deploy).
+
 ## Variáveis de ambiente
 
 | Variável | Onde | Obrigatória | Descrição |
@@ -116,9 +122,9 @@ api/
   gemini.js               Node + streaming; Storage → Files API → Gemini
   _motor-tributagil.js    Texto do system instruction "Motor TributÁgil"
   contato.js              Envio de e-mail do "Central de Suporte" (Edge, honeypot, anexo)
-  lu.js                   Chat do Lu: retrieval (documentos do caso + legislação) + geração
-  indexar-caso.js         Extrai texto, chunka e grava embeddings dos documentos de um caso
-  _embeddings.js          Helper de embedding (Gemini gemini-embedding-001, 768 dimensões), usado por lu.js e indexar-caso.js
+  lu-peca.js              Lu: "Pedir ao Lu" e "Conversar com o Lu" (lê os documentos do caso direto, sem busca por trechos)
+  _blindagem-ia.js        Bloco de segurança anexado a toda instrução de sistema da IA (contra injeção de instruções)
+  _embeddings.js          Helper de embedding (Gemini gemini-embedding-001, 768 dimensões), usado por scripts/seed-legislacao.mjs
   _legislacao-tributagil.js  Corpus curado de legislação/jurisprudência (ver scripts/seed-legislacao.mjs)
 scripts/
   seed-legislacao.mjs     Roda uma vez, localmente: embeda e grava o corpus de legislação no Supabase
@@ -129,7 +135,6 @@ src/
   lib/analises.js          Camada de dados do histórico (listar/salvar/excluir), com versionamento (caso_id/versao)
   lib/creditos.js          Leitura do saldo de créditos (tabela `perfis`)
   lib/casos.js             Agrupamento de versões (casos) e documentos acumulados (documentos_caso)
-  lib/lu.js                Cliente do chatbot Lu (/api/lu) e disparo de indexação (/api/indexar-caso)
   components/BarraCreditos.jsx      Créditos restantes + bloqueio quando zerado
   components/ModalConfirmarUpload.jsx  Confirmação obrigatória ao anexar doc complementar a um caso
   components/BotaoSinalizarErro.jsx    "Sinalização Automática de Erro" -> e-mail de suporte c/ logs (estorno)
@@ -451,7 +456,12 @@ que o banco já está sob pressão" — pior que pedir pra tentar de novo (achad
 em auditoria externa). Rate limit e leitura de saldo pra exibição continuam
 fail-open de propósito — são camadas diferentes, não a mesma regra.
 
-## Chatbot "Lu" (RAG restrito por caso)
+## Chatbot "Lu" (RAG restrito por caso) — DESATIVADO
+
+> **Removido em 10/12/2026** (revisão de segurança, `docs/seguranca-checklist.md`): `api/lu.js`, `api/indexar-caso.js`
+> e os componentes do chat antigo não eram usados por nenhuma tela e continuavam expostos. O Lu atual é o de
+> `api/lu-peca.js`, que lê os documentos do caso direto. As tabelas e funções abaixo ficam no banco só como histórico
+> (as funções são fechadas em `docs/sql/seguranca-fase3b.sql`). O texto a seguir descreve a versão antiga.
 
 Assistente jurídico que abre depois que o parecer de um caso é emitido.
 Responde **somente** com base em duas fontes, sempre escopadas por
